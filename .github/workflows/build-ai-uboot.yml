@@ -1,0 +1,42 @@
+name: Build Ai-Uboot
+
+on:
+  workflow_dispatch:
+    inputs:
+      board:
+        description: 'Board to build (or all)'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - cmcc_xr30
+          - cmcc_rax3000m
+          - h3c_magic-nx30-pro
+          - xiaomi_ax3000t
+          - ruijie_rg-x30e
+          - ruijie_rg-x30e-pro
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        board: ${{ fromJSON(inputs.board == 'all' && '["cmcc_xr30","cmcc_rax3000m","h3c_magic-nx30-pro","xiaomi_ax3000t","ruijie_rg-x30e","ruijie_rg-x30e-pro"]' || format('["{0}"]', inputs.board)) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi build-essential flex bison libssl-dev device-tree-compiler nodejs npm python3
+          sudo ln -sf /usr/bin/python3 /usr/local/bin/python
+      - name: Build ${{ matrix.board }}
+        run: make BOARD=${{ matrix.board }} VERSION=SP2 VARIANT=default MULTI_LAYOUT=1 FIXED_MTDPARTS=1 FIP_COMPRESS=1
+      - name: Upload FIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ai-Uboot-${{ matrix.board }}
+          path: |
+            output/fip-*.bin
+            output/bl2-*.img
