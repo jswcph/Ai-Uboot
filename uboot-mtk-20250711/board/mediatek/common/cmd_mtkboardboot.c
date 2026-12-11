@@ -18,8 +18,13 @@ static int do_mtkboardboot(struct cmd_tbl *cmdtp, int flag, int argc,
 	int ret = CMD_RET_SUCCESS;
 
 	ret = board_boot_default(true);
-	if (ret)
+	if (ret) {
+		extern int mtd_layout_boot_fallback(void);
+
+		if (mtd_layout_boot_fallback())
+			run_command("reset", 0);
 		ret = CMD_RET_FAILURE;
+	}
 
 	if (IS_ENABLED(CONFIG_MTK_WEB_FAILSAFE_AFTER_BOOT_FAILURE))
 		run_command("httpd", 0);

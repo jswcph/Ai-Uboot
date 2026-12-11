@@ -127,6 +127,27 @@ const char *get_mtd_layout_label(void)
 			env_set(MTD_LAYOUT_ENV, layout_label);
 
 		layout_label = env_get(MTD_LAYOUT_ENV);
+		if (layout_label && layout_label[0] &&
+		    strcmp(layout_label, MTD_LAYOUT_CUSTOM_LABEL) &&
+		    !ofnode_valid(ofnode_get_mtd_layout(layout_label))) {
+			/* Env left by a third-party U-Boot (e.g. "default")
+			 * names a layout we do not have. Fall back to the
+			 * first layout instead of booting with no/invalid
+			 * partitions; boot fallback probing handles the
+			 * case where the installed firmware needs the
+			 * other layout. */
+			ofnode first = ofnode_get_default_mtd_layout();
+			const char *first_label = ofnode_valid(first) ?
+				ofnode_read_string(first, "label") : NULL;
+
+			if (first_label) {
+				printf("mtd_layout '%s' unknown, using '%s'\n",
+				       layout_label, first_label);
+				env_set(MTD_LAYOUT_ENV, first_label);
+				env_set(MTD_LAYOUT_ENV_LEGACY, first_label);
+				layout_label = env_get(MTD_LAYOUT_ENV);
+			}
+		}
 		if (layout_label && layout_label[0])
 			return layout_label;
 	}
@@ -248,4 +269,59 @@ const char *mtd_layout_find_by_prefix(const char *prefix)
 		}
 	}
 	return NULL;
+}
+
+/*
+ * AutoLayout boot fallback: when booting the installed firmware fails
+ * under the current layout, flip mtd_layout to the other layout, save
+ * env and let the caller reset, so a bin system under an itb layout
+ * (or vice versa, e.g. right after replacing a third-party U-Boot)
+ * still boots without manual intervention. The flipped-to label is
+ * remembered in autolayout_fallback; if booting fails again under
+ * that same label, give up (clear the marker) and let the caller
+ * enter web failsafe instead of ping-ponging forever.
+ * Returns 1 if the layout was flipped (caller should reset).
+ */
+int mtd_layout_boot_fallback(void)
+{
+	ofnode node, layout;
+	const char *label, *current, *tried, *other = NULL;
+	int count = 0;
+
+	node = ofnode_path("/mtd-layout");
+	if (!ofnode_valid(node))
+		return 0;
+
+	current = env_get(MTD_LAYOUT_ENV);
+	if (!current || !current[0])
+		return 0;
+
+	ofnode_for_each_subnode(layout, node) {
+		label = ofnode_read_string(layout, "label");
+		if (!label)
+			continue;
+		count++;
+		if (strcmp(label, current) && !other)
+			other = label;
+	}
+
+	if (count < 2 || !other)
+		return 0;
+
+	tried = env_get("autolayout_fallback");
+	if (tried && !strcmp(tried, current)) {
+		env_set("autolayout_fallback", NULL);
+		env_save();
+		printf("AutoLayout: boot failed under both layouts, "
+		       "entering failsafe\n");
+		return 0;
+	}
+
+	printf("AutoLayout: boot failed under '%s', trying '%s'\n",
+	       current, other);
+	env_set(MTD_LAYOUT_ENV, other);
+	env_set(MTD_LAYOUT_ENV_LEGACY, other);
+	env_set("autolayout_fallback", other);
+	env_save();
+	return 1;
 }
