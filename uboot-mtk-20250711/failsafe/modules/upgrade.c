@@ -127,6 +127,7 @@ static void failsafe_prepare_mtd_layout(void)
 			     "Switching MTD layout to %s", mtd_layout_label);
 		env_set("mtd_layout", mtd_layout_label);
 		env_set("mtd_layout_label", mtd_layout_label);
+		env_set("autolayout_fallback", NULL);
 	}
 
 	env_set("mtdids", NULL);
