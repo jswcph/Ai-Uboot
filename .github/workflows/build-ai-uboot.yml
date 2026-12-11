@@ -19,7 +19,6 @@ permissions:
 
 jobs:
   build:
-    if: ${{ inputs.board == 'all' || inputs.board == matrix.soc_board }}
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
@@ -99,15 +98,24 @@ jobs:
           - {soc_board: mt7987_tenda_be12-pro, board: tenda_be12-pro, kind: nand}
           - {soc_board: mt7988_spim_nand_nmbm_128M, board: spim_nand_nmbm_128M, kind: nand}
     steps:
+      - name: Board filter
+        run: |
+          if [ "${{ inputs.board }}" != "all" ] && [ "${{ inputs.board }}" != "${{ matrix.soc_board }}" ]; then
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
       - uses: actions/checkout@v4
+        if: env.SKIP != '1'
       - name: Install dependencies
+        if: env.SKIP != '1'
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi build-essential flex bison libssl-dev device-tree-compiler nodejs npm python3
           sudo ln -sf /usr/bin/python3 /usr/local/bin/python
       - name: Build ${{ matrix.soc_board }}
+        if: env.SKIP != '1'
         run: make BOARD=${{ matrix.board }} VERSION=SP2 VARIANT=default MULTI_LAYOUT=1 FIXED_MTDPARTS=1 FIP_COMPRESS=1
       - name: Rename outputs
+        if: env.SKIP != '1'
         run: |
           mkdir -p dist
           if [ "${{ matrix.kind }}" = "nand" ]; then SUFFIX="-AutoLayout"; else SUFFIX=""; fi
@@ -115,6 +123,7 @@ jobs:
           cp output/bl2-*.img "dist/Ai-uboot-${{ matrix.soc_board }}-bl2.img" || true
           ls -l dist
       - uses: actions/upload-artifact@v4
+        if: env.SKIP != '1'
         with:
           name: Ai-uboot-${{ matrix.soc_board }}
           path: dist/*
