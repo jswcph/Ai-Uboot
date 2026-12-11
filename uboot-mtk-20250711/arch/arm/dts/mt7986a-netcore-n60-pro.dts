@@ -7,6 +7,20 @@
 	model = "mt7986-netcore_n60-pro";
 	compatible = "mediatek,mt7986", "mediatek,mt7986-rfb";
 
+	mtd-layout {
+		layout@0 {
+			label = "bin-114m";
+			mtdids = "nmbm0=nmbm0";
+			mtdparts = "nmbm0:1024k(bl2),512k(u-boot-env),2048k(factory),2048k(fip),117248k(ubi)";
+		};
+
+		layout@1 {
+			label = "itb-114m";
+			mtdids = "spi-nand0=spi-nand0";
+			mtdparts = "spi-nand0:1024k(bl2),512k(u-boot-env),2048k(factory),2048k(fip),117248k(ubi)";
+		};
+	};
+
 	config {
 		blink_led = "blue:power";
 		system_led = "blue:power";

@@ -10,6 +10,20 @@
 	model = "mt7986-tplink_tl-xdr608x";
 	compatible = "mediatek,mt7986", "mediatek,mt7986-rfb";
 
+	mtd-layout {
+		layout@0 {
+			label = "bin-115m";
+			mtdids = "nmbm0=nmbm0";
+			mtdparts = "nmbm0:1024k(bl2),384k(config),640k(factory),1024k(reserved),512k(u-boot-env),1536k(fip),117760k(ubi)";
+		};
+
+		layout@1 {
+			label = "itb-115m";
+			mtdids = "spi-nand0=spi-nand0";
+			mtdparts = "spi-nand0:1024k(bl2),384k(config),640k(factory),1024k(reserved),512k(u-boot-env),1536k(fip),117760k(ubi)";
+		};
+	};
+
 	chosen {
 		stdout-path = &uart0;
 		tick-timer = &timer0;

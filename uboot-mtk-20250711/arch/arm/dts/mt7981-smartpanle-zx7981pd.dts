@@ -24,13 +24,15 @@
 
 	mtd-layout {
 		layout@0 {
-			label = "default";
+			label = "bin-112m";
 			mtdids = "nmbm0=nmbm0";
-			mtdparts = "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),2048k(fip),640k(woem),114688k(ubi),384k(wtinfo),384k(nvram)";
-			boot_part = "ubi";
-			factory_part = "ubi";
-			sysupgrade_kernel_ubipart = "ubi";
-			sysupgrade_rootfs_ubipart = "ubi";
+			mtdparts = "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),2048k(fip),640k(woem),115456k(ubi)";
+		};
+
+		layout@1 {
+			label = "itb-112m";
+			mtdids = "spi-nand0=spi-nand0";
+			mtdparts = "spi-nand0:1024k(bl2),512k(u-boot-env),2048k(Factory),2048k(fip),640k(woem),115456k(ubi)";
 		};
 	};
 
