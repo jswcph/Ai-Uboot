@@ -19,10 +19,12 @@ static int do_mtkboardboot(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	ret = board_boot_default(true);
 	if (ret) {
+#ifdef CONFIG_MEDIATEK_MULTI_MTD_LAYOUT
 		extern int mtd_layout_boot_fallback(void);
 
 		if (mtd_layout_boot_fallback())
 			run_command("reset", 0);
+#endif
 		ret = CMD_RET_FAILURE;
 	}
 
