@@ -368,10 +368,15 @@ done:
 		     );
 
 #ifdef CONFIG_MEDIATEK_MULTI_MTD_LAYOUT
-	if (!mtd && fw_type == FW_TYPE_FW && fw->size >= 512) {
+	if (fw_type == FW_TYPE_FW && fw->size >= 512) {
 		/* Blind-flash auto match: pick layout by image format.
-		 * FIT (itb) -> raw NAND "fit" layout;
-		 * sysupgrade tar / UBI factory image -> NMBM "default". */
+		 * FIT (itb) -> raw NAND itb-* layout;
+		 * sysupgrade tar / UBI factory image -> NMBM bin-* layout.
+		 * The web UI always submits the dropdown value (default
+		 * bin-*), so format detection must override it, otherwise
+		 * an itb image flashed without touching the dropdown
+		 * lands in the bin layout and does not boot
+		 * (2026-12-11 XR30 hardware test). */
 		extern bool mtd_layout_exists(const char *label);
 		extern const char *mtd_layout_find_by_prefix(const char *prefix);
 		const unsigned char *d = fw->data;
@@ -397,9 +402,10 @@ done:
 				     "Auto-matched MTD layout: %s", want);
 		}
 	}
-	if (mtd) {
+	if (mtd && !mtd_layout_label[0])
 		snprintf(mtd_layout_label, sizeof(mtd_layout_label),
 			 "%s", mtd->data);
+	if (mtd_layout_label[0]) {
 		snprintf(resp, sizeof(resp), "%zu %s %s", fw->size, md5_str,
 			 mtd_layout_label);
 	} else {
