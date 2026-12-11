@@ -4,26 +4,100 @@ on:
   workflow_dispatch:
     inputs:
       board:
-        description: 'Board to build (or all)'
+        description: 'Board to build (soc_board like mt7981_cmcc_xr30, or all)'
         required: true
         default: 'all'
-        type: choice
-        options:
-          - all
-          - cmcc_xr30
-          - cmcc_rax3000m
-          - h3c_magic-nx30-pro
-          - xiaomi_ax3000t
-          - ruijie_rg-x30e
-          - ruijie_rg-x30e-pro
+        type: string
+      publish:
+        description: 'Publish to Release after building all'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
 
 jobs:
   build:
+    if: ${{ inputs.board == 'all' || inputs.board == matrix.soc_board }}
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
-        board: ${{ fromJSON(inputs.board == 'all' && '["cmcc_xr30","cmcc_rax3000m","h3c_magic-nx30-pro","xiaomi_ax3000t","ruijie_rg-x30e","ruijie_rg-x30e-pro"]' || format('["{0}"]', inputs.board)) }}
+        include:
+          - {soc_board: mt7981_abt_asr3000, board: abt_asr3000, kind: nand}
+          - {soc_board: mt7981_aigo_s21, board: aigo_s21, kind: emmc}
+          - {soc_board: mt7981_airpi_ap3000m, board: airpi_ap3000m, kind: emmc}
+          - {soc_board: mt7981_bt_r320, board: bt_r320, kind: emmc}
+          - {soc_board: mt7981_bt_rb300, board: bt_rb300, kind: nand}
+          - {soc_board: mt7981_cetron_ct3003, board: cetron_ct3003, kind: nand}
+          - {soc_board: mt7981_clt_r30b1, board: clt_r30b1, kind: nand}
+          - {soc_board: mt7981_cmcc_a10, board: cmcc_a10, kind: nand}
+          - {soc_board: mt7981_cmcc_a10-256m, board: cmcc_a10-256m, kind: nand}
+          - {soc_board: mt7981_cmcc_rax3000m, board: cmcc_rax3000m, kind: nand}
+          - {soc_board: mt7981_cmcc_rax3000m-emmc, board: cmcc_rax3000m-emmc, kind: emmc}
+          - {soc_board: mt7981_cmcc_xr30, board: cmcc_xr30, kind: nand}
+          - {soc_board: mt7981_cmcc_xr30-emmc, board: cmcc_xr30-emmc, kind: emmc}
+          - {soc_board: mt7981_comfast_cf-wr632ax, board: comfast_cf-wr632ax, kind: nand}
+          - {soc_board: mt7981_cudy_tr3000-v1, board: cudy_tr3000-v1, kind: nand}
+          - {soc_board: mt7981_glinet_gl-mt2500, board: glinet_gl-mt2500, kind: emmc}
+          - {soc_board: mt7981_glinet_gl-mt3000, board: glinet_gl-mt3000, kind: nand}
+          - {soc_board: mt7981_h3c_magic-nx30-pro, board: h3c_magic-nx30-pro, kind: nand}
+          - {soc_board: mt7981_honor_fur-602, board: honor_fur-602, kind: nand}
+          - {soc_board: mt7981_huasifei_wh3000r-nand, board: huasifei_wh3000r-nand, kind: nand}
+          - {soc_board: mt7981_imou_lc-hx3001, board: imou_lc-hx3001, kind: nand}
+          - {soc_board: mt7981_jcg_q30, board: jcg_q30, kind: nand}
+          - {soc_board: mt7981_konka_komi-a31, board: konka_komi-a31, kind: nand}
+          - {soc_board: mt7981_kst_wf3000a, board: kst_wf3000a, kind: nand}
+          - {soc_board: mt7981_livinet_li320, board: livinet_li320, kind: nand}
+          - {soc_board: mt7981_livinet_zr-3020, board: livinet_zr-3020, kind: nand}
+          - {soc_board: mt7981_netcore_n30-pro, board: netcore_n30-pro, kind: nand}
+          - {soc_board: mt7981_newland_nl-wr8103, board: newland_nl-wr8103, kind: nand}
+          - {soc_board: mt7981_newland_nl-wr9103, board: newland_nl-wr9103, kind: nand}
+          - {soc_board: mt7981_nokia_ea0326gmp, board: nokia_ea0326gmp, kind: nand}
+          - {soc_board: mt7981_openembed_som7981, board: openembed_som7981, kind: nand}
+          - {soc_board: mt7981_oray_x1-pro, board: oray_x1-pro, kind: nand}
+          - {soc_board: mt7981_philips_hy3000, board: philips_hy3000, kind: emmc}
+          - {soc_board: mt7981_qihoo_360t7, board: qihoo_360t7, kind: nand}
+          - {soc_board: mt7981_ruijie_rg-x30e, board: ruijie_rg-x30e, kind: nand}
+          - {soc_board: mt7981_ruijie_rg-x30e-pro, board: ruijie_rg-x30e-pro, kind: nand}
+          - {soc_board: mt7981_smartpanle_zx7981pd, board: smartpanle_zx7981pd, kind: nand}
+          - {soc_board: mt7981_sn_r1, board: sn_r1, kind: emmc}
+          - {soc_board: mt7981_sn_r1-longlife, board: sn_r1-longlife, kind: emmc}
+          - {soc_board: mt7981_teralink_tl3020, board: teralink_tl3020, kind: nand}
+          - {soc_board: mt7981_tplink_wma301v2, board: tplink_wma301v2, kind: nand}
+          - {soc_board: mt7981_tplink_wma301v2-1, board: tplink_wma301v2-1, kind: nand}
+          - {soc_board: mt7981_viettel_32x6, board: viettel_32x6, kind: nand}
+          - {soc_board: mt7981_viettel_nr3053, board: viettel_nr3053, kind: nand}
+          - {soc_board: mt7981_xiaomi_ax3000t, board: xiaomi_ax3000t, kind: nand}
+          - {soc_board: mt7981_xiaomi_ax3000t-an8855, board: xiaomi_ax3000t-an8855, kind: nand}
+          - {soc_board: mt7981_xiaomi_wr30u, board: xiaomi_wr30u, kind: nand}
+          - {soc_board: mt7981_zbt_z8103ax-c, board: zbt_z8103ax-c, kind: nand}
+          - {soc_board: mt7981_zhao_7981r128, board: zhao_7981r128, kind: nand}
+          - {soc_board: mt7986_bpi_r3mini-emmc, board: bpi_r3mini-emmc, kind: emmc}
+          - {soc_board: mt7986_clx_s20, board: clx_s20, kind: emmc}
+          - {soc_board: mt7986_glinet_gl-mt6000, board: glinet_gl-mt6000, kind: emmc}
+          - {soc_board: mt7986_ikuai_q6000, board: ikuai_q6000, kind: nand}
+          - {soc_board: mt7986_jdcloud_re-cp-03, board: jdcloud_re-cp-03, kind: emmc}
+          - {soc_board: mt7986_netcore_n60, board: netcore_n60, kind: nand}
+          - {soc_board: mt7986_netcore_n60-pro, board: netcore_n60-pro, kind: nand}
+          - {soc_board: mt7986_netis_nx62, board: netis_nx62, kind: nand}
+          - {soc_board: mt7986_redmi_ax6000, board: redmi_ax6000, kind: nand}
+          - {soc_board: mt7986_redmi_ax6000-512m, board: redmi_ax6000-512m, kind: nand}
+          - {soc_board: mt7986_ruijie_ew-6000gx-pro, board: ruijie_ew-6000gx-pro, kind: nand}
+          - {soc_board: mt7986_ruijie_rg-x60, board: ruijie_rg-x60, kind: nand}
+          - {soc_board: mt7986_ruijie_rg-x60-new, board: ruijie_rg-x60-new, kind: nand}
+          - {soc_board: mt7986_ruijie_rg-x60-pro, board: ruijie_rg-x60-pro, kind: nand}
+          - {soc_board: mt7986_tplink_tl-xdr608x, board: tplink_tl-xdr608x, kind: nand}
+          - {soc_board: mt7986_tplink_tl-xtr8488, board: tplink_tl-xtr8488, kind: nand}
+          - {soc_board: mt7986_zyxel_ex5700, board: zyxel_ex5700, kind: nand}
+          - {soc_board: mt7987_airpi_e87n, board: airpi_e87n, kind: emmc}
+          - {soc_board: mt7987_airpi_h5000m, board: airpi_h5000m, kind: emmc}
+          - {soc_board: mt7987_airpi_h5000mifi, board: airpi_h5000mifi, kind: emmc}
+          - {soc_board: mt7987_mangopi_m87k, board: mangopi_m87k, kind: emmc}
+          - {soc_board: mt7987_nradio_c2000max, board: nradio_c2000max, kind: nor}
+          - {soc_board: mt7987_tenda_be12-pro, board: tenda_be12-pro, kind: nand}
+          - {soc_board: mt7988_spim_nand_nmbm_128M, board: spim_nand_nmbm_128M, kind: nand}
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
@@ -31,12 +105,47 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi build-essential flex bison libssl-dev device-tree-compiler nodejs npm python3
           sudo ln -sf /usr/bin/python3 /usr/local/bin/python
-      - name: Build ${{ matrix.board }}
+      - name: Build ${{ matrix.soc_board }}
         run: make BOARD=${{ matrix.board }} VERSION=SP2 VARIANT=default MULTI_LAYOUT=1 FIXED_MTDPARTS=1 FIP_COMPRESS=1
-      - name: Upload FIP
-        uses: actions/upload-artifact@v4
+      - name: Rename outputs
+        run: |
+          mkdir -p dist
+          if [ "${{ matrix.kind }}" = "nand" ]; then SUFFIX="-AutoLayout"; else SUFFIX=""; fi
+          cp output/fip-*.bin "dist/Ai-uboot-${{ matrix.soc_board }}-dhcpd${SUFFIX}.bin"
+          cp output/bl2-*.img "dist/Ai-uboot-${{ matrix.soc_board }}-bl2.img" || true
+          ls -l dist
+      - uses: actions/upload-artifact@v4
         with:
-          name: Ai-Uboot-${{ matrix.board }}
-          path: |
-            output/fip-*.bin
-            output/bl2-*.img
+          name: Ai-uboot-${{ matrix.soc_board }}
+          path: dist/*
+
+  release:
+    needs: build
+    if: ${{ always() && inputs.publish && inputs.board == 'all' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="Ai-Uboot-$(TZ=Asia/Shanghai date +%Y%m%d-%H%M)"
+          cat > notes.md <<'NOTES'
+          ## Ai-Uboot 盲刷 U-Boot（AutoLayout）
+
+          NAND 机型（55 个，文件名带 `-AutoLayout`）：进入 U-Boot 后直接刷 bin 或 itb 固件，无需手动选择分区，自动匹配 bin-*/itb-* 大分区布局（尾部分区已合并，闪存最大化利用）。
+
+          eMMC 机型（17 个）与 NOR 机型（1 个，文件名不带 `-AutoLayout`）：eMMC 为 GPT 分区、只有一种固件格式，无 bin/itb 之分，不适用盲刷规则；NOR 同理。
+
+          使用方法：网线直连，浏览器打开 http://192.168.1.1 （DHCP 自动分配 IP）
+          - 刷固件：http://192.168.1.1/ （或 /initramfs.html 临时启动）
+          - 刷 U-Boot：http://192.168.1.1/uboot.html
+          - 刷 BL2：http://192.168.1.1/bl2.html
+
+          每个机型含 FIP（Ai-uboot-<机型>-dhcpd*.bin）与 BL2（Ai-uboot-<机型>-bl2.img）。
+          刷机有风险，刷前请备份原厂 BL2/FIP；坏块多的机型（如 NX30 Pro）建议先 RAM 启动测试。
+          NOTES
+          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --title "Ai-Uboot $TAG" --notes-file notes.md
