@@ -4,12 +4,14 @@
 
 ## 使用方法
 
-- DHCP：有。failsafe 模块默认带 MTK_DHCPD，电脑网线直连自动获取地址，不用手动设静态 IP；还带 DNS，浏览器输 failsafe.lan 也能进。
+- DHCP：自动获取无需手动设置静态网段。
 - 默认地址：就是 192.168.1.1（配置里写死的，serverip 是 192.168.1.2）。
-- 临时固件入口：有，http://192.168.1.1/initramfs.html，上传 initramfs 镜像内存启动，不写闪存——正好可以用来试固件。
-- 更换 U-Boot 入口：有，http://192.168.1.1/uboot.html，刷 FIP 用的；另外还有 /bl2.html 刷 BL2。
+- 临时固件入口：http://192.168.1.1/initramfs.html
+- 更换 U-Boot：http://192.168.1.1/uboot.html
+- 刷入BL2: http://192.168.1.1/bl2.html
 
-进入 uboot 网页后直接上传固件即可：bin 固件自动匹配 bin-xxxm 大分区布局，itb 固件自动匹配 itb-xxxm 大分区布局，无需手动选择分区。布局名字里的数字就是 ubi 大分区大小（如 bin-114m / itb-114m）。尾部小分区已全部合并进 ubi，闪存最大化利用；前面的 factory/fip 等关键分区保持原样。
+进入 uboot 网页后直接上传固件即可：bin 固件自动匹配 bin-xxxm 大分区布局，itb 固件自动匹配 itb-xxxm 大分区布局，无需手动选择分区。
+布局名字里的数字就是 ubi 大分区大小（如 bin-114m / itb-114m）。尾部小分区已全部合并进 ubi，闪存最大化利用；前面的 factory/fip 等关键分区保持原样。
 
 ## 下载
 
