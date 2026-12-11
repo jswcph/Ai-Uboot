@@ -35,6 +35,8 @@ jobs:
           - {soc_board: mt7981_cmcc_a10-256m, board: cmcc_a10-256m, kind: nand}
           - {soc_board: mt7981_cmcc_rax3000m, board: cmcc_rax3000m, kind: nand}
           - {soc_board: mt7981_cmcc_rax3000m-emmc, board: cmcc_rax3000m-emmc, kind: emmc}
+          - {soc_board: mt7981_cmcc_rax3000me-ddr3, board: cmcc_rax3000me-ddr3, kind: nand}
+          - {soc_board: mt7981_cmcc_rax3000me-ddr4, board: cmcc_rax3000me-ddr4, kind: nand}
           - {soc_board: mt7981_cmcc_xr30, board: cmcc_xr30, kind: nand}
           - {soc_board: mt7981_cmcc_xr30-emmc, board: cmcc_xr30-emmc, kind: emmc}
           - {soc_board: mt7981_comfast_cf-wr632ax, board: comfast_cf-wr632ax, kind: nand}
