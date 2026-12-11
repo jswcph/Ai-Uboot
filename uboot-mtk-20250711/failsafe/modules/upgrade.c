@@ -364,6 +364,35 @@ done:
 		     );
 
 #ifdef CONFIG_MEDIATEK_MULTI_MTD_LAYOUT
+	if (!mtd && fw_type == FW_TYPE_FW && fw->size >= 512) {
+		/* Blind-flash auto match: pick layout by image format.
+		 * FIT (itb) -> raw NAND "fit" layout;
+		 * sysupgrade tar / UBI factory image -> NMBM "default". */
+		extern bool mtd_layout_exists(const char *label);
+		extern const char *mtd_layout_find_by_prefix(const char *prefix);
+		const unsigned char *d = fw->data;
+		const char *want = NULL;
+
+		if (d[0] == 0xd0 && d[1] == 0x0d && d[2] == 0xfe && d[3] == 0xed)
+			want = mtd_layout_find_by_prefix("itb-");
+		else if (!memcmp(d + 257, "ustar", 5) ||
+			 !memcmp(d, "UBI#", 4))
+			want = mtd_layout_find_by_prefix("bin-");
+		if (!want && d[0] == 0xd0 && d[1] == 0x0d &&
+		    d[2] == 0xfe && d[3] == 0xed)
+			want = "fit";
+		else if (!want)
+			want = "default";
+
+		if (want && mtd_layout_exists(want)) {
+			snprintf(mtd_layout_label, sizeof(mtd_layout_label),
+				 "%s", want);
+			printf("httpd: auto-matched mtd layout: %s\n", want);
+			failsafe_log(FAILSAFE_LOG_INFO, "upgrade",
+				     "mtd.layout.auto",
+				     "Auto-matched MTD layout: %s", want);
+		}
+	}
 	if (mtd) {
 		snprintf(mtd_layout_label, sizeof(mtd_layout_label),
 			 "%s", mtd->data);
