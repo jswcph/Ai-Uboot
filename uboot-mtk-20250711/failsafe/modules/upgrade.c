@@ -145,15 +145,18 @@ static void failsafe_save_mtd_layout(void)
 	env_layout = env_get("mtd_layout");
 	legacy_layout = env_get("mtd_layout_label");
 
-	if (!env_layout || strcmp(env_layout, mtd_layout_label)) {
+	/*
+	 * failsafe_prepare_mtd_layout() already updated the in-RAM env,
+	 * so comparing against it cannot tell whether flash env is
+	 * stale (e.g. a third-party U-Boot left mtd_layout=default).
+	 * Always persist after a successful upgrade.
+	 */
+	need_save = true;
+	if (!env_layout || strcmp(env_layout, mtd_layout_label))
 		env_set("mtd_layout", mtd_layout_label);
-		need_save = true;
-	}
 
-	if (!legacy_layout || strcmp(legacy_layout, mtd_layout_label)) {
+	if (!legacy_layout || strcmp(legacy_layout, mtd_layout_label))
 		env_set("mtd_layout_label", mtd_layout_label);
-		need_save = true;
-	}
 
 	if (env_get("mtdids")) {
 		env_set("mtdids", NULL);
