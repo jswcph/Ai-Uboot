@@ -29,6 +29,19 @@ int board_nmbm_init(void)
 	 */
 	env_load();
 
+#ifdef CONFIG_MEDIATEK_MULTI_MTD_LAYOUT
+	{
+		const char *layout = env_get("mtd_layout");
+		extern bool mtd_layout_is_raw_nand(const char *label);
+
+		if (layout && mtd_layout_is_raw_nand(layout)) {
+			printf("\n");
+			printf("NMBM skipped: layout '%s' is raw NAND\n", layout);
+			return 0;
+		}
+	}
+#endif
+
 	if (!mtd_nmbm_enabled()) {
 		printf("\n");
 		printf("NMBM disabled by env (nmbm_enable=0)\n");

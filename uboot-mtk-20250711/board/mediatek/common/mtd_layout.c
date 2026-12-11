@@ -208,3 +208,44 @@ void board_mtdparts_default(const char **mtdids, const char **mtdparts)
 	env_set("sysupgrade_kernel_ubipart", sysupgrade_kernel_ubipart);
 	env_set("sysupgrade_rootfs_ubipart", sysupgrade_rootfs_ubipart);
 }
+
+bool mtd_layout_exists(const char *label)
+{
+	if (!label || !label[0])
+		return false;
+	return ofnode_valid(ofnode_get_mtd_layout(label));
+}
+
+bool mtd_layout_is_raw_nand(const char *label)
+{
+	ofnode node;
+	const char *ids;
+
+	if (!label || !label[0])
+		return false;
+	node = ofnode_get_mtd_layout(label);
+	if (!ofnode_valid(node))
+		return false;
+	ids = ofnode_read_string(node, "mtdids");
+	return ids && strstr(ids, "spi-nand0") && !strstr(ids, "nmbm0");
+}
+
+const char *mtd_layout_find_by_prefix(const char *prefix)
+{
+	static char buf[64];
+	ofnode node, layout;
+	const char *label;
+	size_t len = strlen(prefix);
+
+	node = ofnode_path("/mtd-layout");
+	if (!ofnode_valid(node))
+		return NULL;
+	ofnode_for_each_subnode(layout, node) {
+		label = ofnode_read_string(layout, "label");
+		if (label && !strncmp(label, prefix, len)) {
+			snprintf(buf, sizeof(buf), "%s", label);
+			return buf;
+		}
+	}
+	return NULL;
+}
