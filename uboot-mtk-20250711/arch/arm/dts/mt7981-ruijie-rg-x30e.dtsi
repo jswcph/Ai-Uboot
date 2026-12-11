@@ -21,57 +21,15 @@
 
 	mtd-layout {
 		layout@0 {
-			label = "default";
-			cmdline = "console=ttyS0,115200n1 loglevel=8 earlycon=uart8250,mmio32,0x11002000 backpart=firmware2 bootpart=firmware";
+			label = "bin-111m";
 			mtdids = "nmbm0=nmbm0";
-			mtdparts = "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),2048k(fip),2048k(fip2),512k(product_info),512k(kdump),35328k(firmware),35328k(firmware2),43520k(backup)";
-			boot_part = "firmware";
-			factory_part = "firmware";
-			sysupgrade_kernel_ubipart = "firmware";
-			sysupgrade_rootfs_ubipart = "firmware";
+			mtdparts = "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),2048k(fip),2048k(fip2),512k(product_info),512k(kdump),114176k(ubi)";
 		};
 
 		layout@1 {
-			label = "stock-firmware2";
-			cmdline = "console=ttyS0,115200n1 loglevel=8 earlycon=uart8250,mmio32,0x11002000 backpart=firmware bootpart=firmware2";
-			mtdids = "nmbm0=nmbm0";
-			mtdparts = "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),2048k(fip),2048k(fip2),512k(product_info),512k(kdump),35328k(firmware),35328k(firmware2),43520k(backup)";
-			boot_part = "firmware2";
-			factory_part = "firmware2";
-			sysupgrade_kernel_ubipart = "firmware2";
-			sysupgrade_rootfs_ubipart = "firmware2";
-		};
-		layout@2 {
-			label = "openwrt-firmware";
-			cmdline = "console=ttyS0,115200n1 loglevel=8 earlycon=uart8250,mmio32,0x11002000";
-			mtdids = "nmbm0=nmbm0";
-			mtdparts = "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),2048k(fip),2048k(fip2),512k(product_info),512k(kdump),35328k(ubi),35328k(ubi2),43520k(backup)";
-			boot_part = "ubi";
-			factory_part = "ubi";
-			sysupgrade_kernel_ubipart = "ubi";
-			sysupgrade_rootfs_ubipart = "ubi";
-		};
-
-		layout@3 {
-			label = "openwrt-firmware2";
-			cmdline = "console=ttyS0,115200n1 loglevel=8 earlycon=uart8250,mmio32,0x11002000";
-			mtdids = "nmbm0=nmbm0";
-			mtdparts = "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),2048k(fip),2048k(fip2),512k(product_info),512k(kdump),35328k(ubi),35328k(ubi2),43520k(backup)";
-			boot_part = "ubi2";
-			factory_part = "ubi2";
-			sysupgrade_kernel_ubipart = "ubi2";
-			sysupgrade_rootfs_ubipart = "ubi2";
-		};
-
-		layout@4 {
-			label = "openwrt-firmware-combined";
-			cmdline = "console=ttyS0,115200n1 loglevel=8 earlycon=uart8250,mmio32,0x11002000";
-			mtdids = "nmbm0=nmbm0";
-			mtdparts = "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),2048k(fip),2048k(fip2),512k(product_info),512k(kdump),114176k(ubi)";
-			boot_part = "ubi";
-			factory_part = "ubi";
-			sysupgrade_kernel_ubipart = "ubi";
-			sysupgrade_rootfs_ubipart = "ubi";
+			label = "itb-111m";
+			mtdids = "spi-nand0=spi-nand0";
+			mtdparts = "spi-nand0:1024k(bl2),512k(u-boot-env),2048k(Factory),2048k(fip),2048k(fip2),512k(product_info),512k(kdump),114176k(ubi)";
 		};
 	};
 
