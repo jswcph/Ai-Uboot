@@ -159,4 +159,4 @@ jobs:
           每个机型含 FIP（Ai-uboot-<机型>-dhcpd*.bin）与 BL2（Ai-uboot-<机型>-bl2.img）。
           刷机有风险，刷前请备份原厂 BL2/FIP；坏块多的机型（如 NX30 Pro）建议先 RAM 启动测试。
           NOTES
-          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --title "Ai-Uboot $TAG" --notes-file notes.md
+          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --title "$TAG" --notes-file notes.md
