@@ -56,6 +56,14 @@ function getmtdlayoutlist() {
 
             var e = document.getElementById('mtd_layout_label');
             var hasOptions = false;
+            /* Blind-flash auto-detect default (backend picks bin-/itb- by magic) */
+            for (var j=1; j<mtd_layout.length; j++) {
+                if (mtd_layout[j].indexOf('bin-') === 0 || mtd_layout[j].indexOf('itb-') === 0) {
+                    e.options.add(new Option('盲刷自动识别', 'auto'));
+                    hasOptions = true;
+                    break;
+                }
+            }
 
             for (var i=1; i<mtd_layout.length; i++) {
                 if (mtd_layout[i].length > 0) {
