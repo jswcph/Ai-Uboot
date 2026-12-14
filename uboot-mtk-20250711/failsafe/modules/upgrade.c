@@ -368,15 +368,38 @@ done:
 		     );
 
 #ifdef CONFIG_MEDIATEK_MULTI_MTD_LAYOUT
-	if (fw_type == FW_TYPE_FW && fw->size >= 512) {
+	/* Dropdown semantics: "auto" (the default first option,
+	 * 盲刷自动识别) or an empty/absent value means blind-flash
+	 * auto-detect by image magic below.  A real layout name is a
+	 * manual choice and is respected, provided the layout exists
+	 * (or is the env-backed "custom" layout); an unknown name is
+	 * ignored and auto-detect takes over, so arbitrary strings
+	 * never reach the mtd_layout env. */
+	{
+		extern bool mtd_layout_exists(const char *label);
+		const char *sel = mtd ? (const char *)mtd->data : NULL;
+
+		if (sel && sel[0] && strcmp(sel, "auto")) {
+			const char *custom = env_get(MTD_LAYOUT_CUSTOM_ENV);
+
+			if (mtd_layout_exists(sel) ||
+			    (!strcmp(sel, MTD_LAYOUT_CUSTOM_LABEL) &&
+			     custom && custom[0])) {
+				snprintf(mtd_layout_label,
+					 sizeof(mtd_layout_label), "%s", sel);
+				printf("httpd: manual mtd layout: %s\n", sel);
+			} else {
+				printf("httpd: ignoring unknown mtd layout: %s\n",
+				       sel);
+			}
+		}
+	}
+	if (!mtd_layout_label[0] && fw_type == FW_TYPE_FW && fw->size >= 512) {
 		/* Blind-flash auto match: pick layout by image format.
 		 * FIT (itb) -> raw NAND itb-* layout;
 		 * sysupgrade tar / UBI factory image -> NMBM bin-* layout.
-		 * The web UI always submits the dropdown value (default
-		 * bin-*), so format detection must override it, otherwise
-		 * an itb image flashed without touching the dropdown
-		 * lands in the bin layout and does not boot
-		 * (2026-12-11 XR30 hardware test). */
+		 * Runs when the dropdown is left on 盲刷自动识别 ("auto");
+		 * a manual layout choice above takes precedence. */
 		extern bool mtd_layout_exists(const char *label);
 		extern const char *mtd_layout_find_by_prefix(const char *prefix);
 		const unsigned char *d = fw->data;
@@ -402,9 +425,6 @@ done:
 				     "Auto-matched MTD layout: %s", want);
 		}
 	}
-	if (mtd && !mtd_layout_label[0])
-		snprintf(mtd_layout_label, sizeof(mtd_layout_label),
-			 "%s", mtd->data);
 	if (mtd_layout_label[0]) {
 		snprintf(resp, sizeof(resp), "%zu %s %s", fw->size, md5_str,
 			 mtd_layout_label);
