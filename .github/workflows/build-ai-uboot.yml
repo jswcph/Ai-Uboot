@@ -145,18 +145,16 @@ jobs:
         run: |
           TAG="Ai-Uboot-$(TZ=Asia/Shanghai date +%Y%m%d-%H%M)"
           cat > notes.md <<'NOTES'
-          ## Ai-Uboot 盲刷 U-Boot（AutoLayout）
+          **Ai-Uboot 盲刷 U-Boot**
 
-          NAND 机型（55 个，文件名带 `-AutoLayout`）：进入 U-Boot 后直接刷 bin 或 itb 固件，无需手动选择分区，自动匹配 bin-*/itb-* 大分区布局（尾部分区已合并，闪存最大化利用）。
+          特点：
+          - 一机一包，自动识别固件格式：bin 走 NMBM 布局，itb 走 FIT 布局，不用手动改分区
+          - 扩容合并布局，ubi 最大化
+          - 原有系统刷入后仍可正常启动
 
-          eMMC 机型（17 个）与 NOR 机型（1 个，文件名不带 `-AutoLayout`）：eMMC 为 GPT 分区、只有一种固件格式，无 bin/itb 之分，不适用盲刷规则；NOR 同理。
-
-          使用方法：网线直连，浏览器打开 http://192.168.1.1 （DHCP 自动分配 IP）
-          - 刷固件：http://192.168.1.1/ （或 /initramfs.html 临时启动）
-          - 刷 U-Boot：http://192.168.1.1/uboot.html
-          - 刷 BL2：http://192.168.1.1/bl2.html
-
-          每个机型含 FIP（Ai-uboot-<机型>-dhcpd*.bin）与 BL2（Ai-uboot-<机型>-bl2.img）。
-          刷机有风险，刷前请备份原厂 BL2/FIP；坏块多的机型（如 NX30 Pro）建议先 RAM 启动测试。
+          使用方法：
+          1. 按住 reset / mesh / WPS 任意一键上电，进入刷机页面
+          2. 电脑网线连接路由器，IP 设自动获取（DHCP），浏览器打开 192.168.1.1
+          3. 上传固件，布局保持默认「盲刷自动识别」，等待刷完自动重启
           NOTES
           gh release create "$TAG" dist/* --repo "${{ github.repository }}" --title "$TAG" --notes-file notes.md
