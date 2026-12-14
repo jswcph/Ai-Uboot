@@ -1487,6 +1487,15 @@ function getmtdlayoutlist() {
 
             layoutSelect.options.length = 0;
             let hasOptions = false;
+            /* Blind-flash auto-detect is the default: the backend picks
+             * bin-/itb- by image magic when "auto" is submitted.
+             * Only offer it when such layouts exist. */
+            if (layoutNames.slice(1).some((n) => n?.startsWith("bin-") || n?.startsWith("itb-"))) {
+                const autoOpt = new Option(t("label.mtd_auto", "盲刷自动识别"), "auto");
+                autoOpt.setAttribute("data-i18n", "label.mtd_auto");
+                layoutSelect.options.add(autoOpt);
+                hasOptions = true;
+            }
             for (let i = 1; i < layoutNames.length; i++) {
                 const name = layoutNames[i];
                 if (name?.length > 0) {
@@ -1494,6 +1503,8 @@ function getmtdlayoutlist() {
                     hasOptions = true;
                 }
             }
+
+            if (layoutSelect.options.length > 0) layoutSelect.selectedIndex = 0;
 
             const layoutContainer = document.getElementById("mtd_layout");
             if (layoutContainer) layoutContainer.style.display = hasOptions ? "" : "none";
