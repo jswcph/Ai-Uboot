@@ -156,5 +156,7 @@ jobs:
           1. 按住 reset / mesh / WPS 任意一键上电，进入刷机页面
           2. 电脑网线连接路由器，IP 设自动获取（DHCP），浏览器打开 192.168.1.1
           3. 上传固件，布局保持默认「盲刷自动识别」，等待刷完自动重启
+
+          ![刷机页面](https://github.com/jswcph/Ai-Uboot/blob/master/ai-uboot-failsafe.png?raw=true)
           NOTES
           gh release create "$TAG" dist/* --repo "${{ github.repository }}" --title "$TAG" --notes-file notes.md
