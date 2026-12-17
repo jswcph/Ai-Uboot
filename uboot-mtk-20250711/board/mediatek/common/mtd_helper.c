@@ -768,6 +768,46 @@ static int remove_ubi_volume(const char *volume)
 	return ubi_remove_vol((char *)volume);
 }
 
+/*
+ * Remove leftover A/B (dual-system) volumes from a previous stock
+ * firmware before writing a new image, so the autoresize
+ * rootfs_data volume can take all remaining space without any
+ * manual cleanup in failsafe.
+ *
+ * Only known second-slot volume names are removed. Identity and
+ * environment volumes (u-boot-env, factory, nvram, bspconf1/2 and
+ * any CONFIG_MTK_UBI_RESERVED_VOLUMES entry) are never touched.
+ * Builds with CONFIG_MTK_DUAL_BOOT keep their second slot intact.
+ */
+static int remove_residual_ubi_volumes(void)
+{
+#if !defined(CONFIG_MTK_DUAL_BOOT)
+	static const char * const residual_vols[] = {
+		"kernel2",
+		"rootfs2",
+		"rootfs_data2",
+		"firmware2",
+	};
+	unsigned int i;
+	int ret;
+
+	for (i = 0; i < ARRAY_SIZE(residual_vols); i++) {
+		if (!ubi_find_volume((char *)residual_vols[i]))
+			continue;
+
+		printf("Removing residual volume '%s' ... ",
+		       residual_vols[i]);
+		ret = remove_ubi_volume(residual_vols[i]);
+		if (ret) {
+			printf("failed, err = %d\n", ret);
+			return ret;
+		}
+		printf("OK\n");
+	}
+#endif
+	return 0;
+}
+
 static int create_ubi_volume(const char *volume, u64 size, int vol_id,
 			     bool autoresize)
 {
@@ -1056,6 +1096,11 @@ static int write_ubi2_tar_image(const void *data, size_t size,
 	if (ret)
 		return ret;
 
+	/* Free space held by leftover stock A/B volumes first */
+	ret = remove_residual_ubi_volumes();
+	if (ret)
+		return ret;
+
 	/* Remove possibly existed firmware volume */
 	remove_ubi_volume(PART_FIT_NAME);
 
@@ -1105,6 +1150,11 @@ static int write_ubi_itb_image(const void *data, size_t size,
 	}
 
 	ret = mount_ubi(mtd, UBI_MOUNT_RECREATE);
+	if (ret)
+		return ret;
+
+	/* Free space held by leftover stock A/B volumes first */
+	ret = remove_residual_ubi_volumes();
 	if (ret)
 		return ret;
 
