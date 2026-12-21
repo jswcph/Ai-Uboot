@@ -50,7 +50,7 @@
 		mesh-button {
 			label = "mesh";
 			gpios = <&pio 15 GPIO_ACTIVE_LOW>;
-			linux,code = <KEY_RIGHTALT>;
+			linux,code = <BTN_9>;
 		};
 
 	};
